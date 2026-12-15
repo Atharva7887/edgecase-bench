@@ -1,0 +1,14 @@
+id = "json-pointer"
+title = "Resolve an RFC 6901 JSON Pointer with exact error semantics"
+language = "python"
+category = "spec-compliance"
+difficulty = "medium"
+time_limit = 30
+why_hard = """
+Short spec, many places to slip. Unescaping must replace '~1' before '~0', otherwise '~01' wrongly
+becomes '/' instead of '~1'. A '~' followed by anything else is an error. Array indexes must be
+canonical ('0' or no leading zeros); int() happily accepts '01', '+1', ' 1', '1_0' and full-width
+digits, and Python lists accept -1. '-' names the element past the end and is an error when
+resolving. bool is a subclass of int in Python but True is a JSON boolean, not a container. The
+tests check the exact exception type for each failure.
+"""

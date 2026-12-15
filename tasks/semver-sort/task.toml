@@ -1,0 +1,16 @@
+id = "semver-sort"
+title = "Sort versions by Semantic Versioning 2.0.0 precedence"
+language = "python"
+category = "spec-compliance"
+difficulty = "medium"
+time_limit = 30
+why_hard = """
+Everyone 'knows' semver, so models write the common subset from memory: split on dots and
+compare. The spec's precedence rules for pre-release identifiers are where it goes wrong:
+numeric identifiers compare numerically (beta.2 < beta.11) but alphanumeric ones compare in
+ASCII order, numeric identifiers always rank below alphanumeric ones, a shorter identifier
+list ranks lower when it is a prefix of a longer one, and build metadata is ignored for
+precedence (so ties must keep input order). Validation is the second trap: leading zeros are
+illegal in numeric identifiers ('1.0.0-01') but legal inside alphanumeric ones ('1.0.0-0a'),
+and empty identifiers ('1.0.0-a..b', '1.0.0+') are invalid.
+"""

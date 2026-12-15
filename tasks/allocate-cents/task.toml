@@ -1,0 +1,14 @@
+id = "allocate-cents"
+title = "Split an amount of money by weights so the parts add up exactly"
+language = "python"
+category = "numerics"
+difficulty = "medium"
+time_limit = 30
+why_hard = """
+The obvious solution multiplies by a float ratio and rounds. That breaks three ways: the parts
+stop summing to the total, floats lose precision above 2**53 (the tests use totals around
+10**20), and rounding a negative total with the 'positive' algorithm shifts the leftover cents to
+the wrong parties. The spec also pins down the tie-break for equal remainders (lowest index first),
+which a sort that is not keyed on the index gets wrong, and requires that zero-weight parties
+never receive a cent.
+"""

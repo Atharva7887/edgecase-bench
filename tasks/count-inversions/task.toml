@@ -1,0 +1,13 @@
+id = "count-inversions"
+title = "Count inversions in an array of up to 5 million int32 values"
+language = "cpp"
+category = "algorithms"
+difficulty = "medium"
+time_limit = 20
+why_hard = """
+The merge-sort algorithm is well known, so the traps are in the details: the count reaches about
+1.25e13 for 5 million elements, so an int counter overflows (undefined behaviour, caught by the
+sanitizer); equal elements must not be counted (the merge must take from the left half on ties);
+values include INT32_MIN and INT32_MAX, which break comparisons written as a[i] - a[j] > 0; and
+the input must not be modified even though it arrives as a const reference. O(n^2) is far too slow.
+"""

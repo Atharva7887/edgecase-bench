@@ -1,0 +1,15 @@
+id = "build-order"
+title = "Smallest build order, or exactly the nodes that lie on a cycle"
+language = "python"
+category = "graphs"
+difficulty = "hard"
+time_limit = 40
+why_hard = """
+Two traps. First, 'lexicographically smallest topological order' needs a priority queue in
+Kahn's algorithm; a DFS-based topological sort or a plain FIFO queue returns a valid but wrong
+order. Second, when there is a cycle the spec asks for the nodes that lie *on* a cycle. The
+natural shortcut (report whatever Kahn's algorithm could not schedule) also includes every node
+that merely depends on a cycle. Getting it right needs strongly connected components, done
+iteratively because the tests include a dependency chain 100,000 nodes long that overflows
+Python's recursion limit.
+"""

@@ -1,0 +1,14 @@
+id = "repeating-decimal"
+title = "Convert a repeating decimal like 0.1(6) to an exact reduced fraction"
+language = "python"
+category = "numerics"
+difficulty = "medium"
+time_limit = 30
+why_hard = """
+The arithmetic is textbook; the input handling is where solutions break. Python's int(), float(),
+str.isdigit() and the regex class \\d all accept non-ASCII digits ('١٢' or '²'), and int() also
+strips surrounding whitespace and accepts '+' and '_' separators; the spec allows none of these. A
+regex anchored with '$' instead of fullmatch accepts a trailing newline. Output formatting has its
+own traps: 0.(9) is exactly 1 and must print as '1', and negative zero ('-0.(0)') must print as
+'0'. Inputs with thousands of digits rule out float shortcuts.
+"""

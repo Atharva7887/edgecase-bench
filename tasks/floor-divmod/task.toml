@@ -1,0 +1,14 @@
+id = "floor-divmod"
+title = "Floor division and modulo for int64_t without undefined behaviour"
+language = "cpp"
+category = "numerics"
+difficulty = "medium"
+time_limit = 20
+why_hard = """
+C++ division truncates toward zero, so floor division needs an adjustment when the signs differ.
+The usual one-liners have overflow bugs that only show up at the edges: INT64_MIN / -1 overflows
+(and traps on x86), and computing the remainder as a - q * b overflows for inputs like
+(INT64_MIN, 3), because q * b falls one step below INT64_MIN. The tests run every combination of
+edge values under -fsanitize=undefined, so any signed overflow is a failure even if the final
+answer happens to come out right.
+"""

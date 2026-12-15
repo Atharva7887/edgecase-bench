@@ -1,0 +1,14 @@
+id = "window-medians"
+title = "Sliding-window medians with exact integer rounding, fast"
+language = "python"
+category = "algorithms"
+difficulty = "hard"
+time_limit = 60
+why_hard = """
+Three things have to hold at once. Exactness: values go up to 10**18 and the even-window median
+is a floor of an average, so statistics.median (which returns a float) and int((a+b)/2) both give
+wrong answers, the latter also rounding negatives toward zero. Speed: with 200,000 values and a
+window of 100,000, re-sorting every window or doing list insert/remove is too slow; you need two
+heaps with lazy deletion or an order-statistics structure. Correct lazy deletion with many duplicate
+values is the usual source of bugs.
+"""

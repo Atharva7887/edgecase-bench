@@ -1,0 +1,15 @@
+id = "glob-match"
+title = "Path glob matching with ** segments, classes and escapes, in linear-ish time"
+language = "python"
+category = "parsing"
+difficulty = "hard"
+time_limit = 40
+why_hard = """
+fnmatch and regex translations get the semantics wrong: '*' must not cross '/', '**' is only
+special when it is a whole path segment, 'a/**/b' must also match 'a/b' (zero directories), and
+'src/**' matches 'src/' but not 'src'. Character classes have the classic corner cases
+(']' first is literal, '-' first or last is literal, an unclosed '[' is a literal), classes never
+match '/', and backslash escapes. On top of that the tests include patterns like
+'*a*a*a*a*a*a*a*a*a*b' against long inputs, which make backtracking matchers exponential; a
+dynamic-programming matcher is needed.
+"""

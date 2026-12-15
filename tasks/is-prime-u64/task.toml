@@ -1,0 +1,14 @@
+id = "is-prime-u64"
+title = "Deterministic primality test for every 64-bit unsigned integer"
+language = "cpp"
+category = "numerics"
+difficulty = "hard"
+time_limit = 20
+why_hard = """
+Miller-Rabin is well known; the details are not. (a * b) % n overflows uint64_t for n above 2**32,
+so modular multiplication needs a 128-bit intermediate or Montgomery arithmetic. The popular short
+base sets are only proven up to a bound: bases {2, 3, 5, 7} fail on 3215031751, and
+{2, 3, 5, 7, 11, 13, 17} fails on 341550071728321. A fixed set of twelve prime bases (2 through 37)
+is deterministic for all 64-bit inputs. The tests also cover 0, 1, 2, even numbers, Carmichael
+numbers, primes next to 2**64, and 300,000 calls under a time limit, which rules out trial division.
+"""

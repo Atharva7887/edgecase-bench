@@ -1,0 +1,14 @@
+id = "csv-parse"
+title = "Parse RFC 4180 CSV text with strict quoting rules"
+language = "python"
+category = "parsing"
+difficulty = "medium"
+time_limit = 30
+why_hard = """
+Reaching for the csv module or splitting on newlines both fail. Splitting on lines breaks quoted
+fields that contain newlines. The csv module turns an empty line into [] instead of [''], silently
+accepts garbage after a closing quote ('"a"b'), does not report an unterminated quote at the end of
+input, and treats a lone carriage return as a line break. The spec also fixes how a trailing line
+terminator behaves ('a\\n\\n' is two records, the second being ['']), which is easy to get wrong
+by one.
+"""

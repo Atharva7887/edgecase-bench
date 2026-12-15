@@ -1,0 +1,14 @@
+id = "utf8-validate"
+title = "Find the first ill-formed byte sequence in UTF-8 input"
+language = "cpp"
+category = "spec-compliance"
+difficulty = "medium"
+time_limit = 20
+why_hard = """
+The bit-pattern view of UTF-8 (110xxxxx 10xxxxxx ...) is what most people remember, and it accepts
+byte sequences the standard forbids: overlong encodings (C0 80, E0 80 80, F0 80 80 80), UTF-16
+surrogates (ED A0 80 to ED BF BF) and code points above U+10FFFF (F4 90 80 80 and up, plus lead
+bytes F5 to FF). The second-byte ranges in Unicode's Table 3-7 are the precise rule. The tests also
+check exactly *which* index is reported for truncated sequences and stray continuation bytes,
+and run on 64 MB of input under a time limit, using signed char safely.
+"""

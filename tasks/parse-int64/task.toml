@@ -1,0 +1,15 @@
+id = "parse-int64"
+title = "Parse a signed 64-bit integer in any base 2-36 with exact overflow detection"
+language = "cpp"
+category = "numerics"
+difficulty = "medium"
+time_limit = 20
+why_hard = """
+The standard library looks like it does this, but strtoll and std::stoll accept leading whitespace,
+a '0x' prefix in base 16, trailing garbage (unless you check endptr) and report overflow through
+errno or exceptions. Hand-written loops usually check for overflow *after* multiplying, which is
+undefined behaviour for signed integers; the tests are compiled with -fsanitize=undefined so that
+counts as a failure. The negative range is one larger than the positive one, so
+'-9223372036854775808' must parse while '9223372036854775808' must not. On failure the output
+must be left untouched.
+"""
