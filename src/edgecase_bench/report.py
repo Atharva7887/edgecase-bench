@@ -151,7 +151,7 @@ def build_html(records: list[dict], tasks: list[Task]) -> str:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>edgecase-bench: coding tasks frontier models get wrong</title>
+<title>edgecase-bench: trap-based Python and C++ coding tasks</title>
 <style>
 :root {{ --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --bg:#fbfbfd; --all:#1f7a4d; --some:#b7791f; --none:#b42318; }}
 @media (prefers-color-scheme: dark) {{ :root {{ --fg:#f2f2f7; --muted:#a1a1a6; --line:#2c2c2e; --bg:#111113; --all:#4ade80; --some:#fbbf24; --none:#f87171; }} }}

@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>edgecase-bench: trap-based Python and C++ coding tasks</title>
+<style>
+:root { --fg:#1d1d1f; --muted:#6e6e73; --line:#e5e5ea; --bg:#fbfbfd; --all:#1f7a4d; --some:#b7791f; --none:#b42318; }
+@media (prefers-color-scheme: dark) { :root { --fg:#f2f2f7; --muted:#a1a1a6; --line:#2c2c2e; --bg:#111113; --all:#4ade80; --some:#fbbf24; --none:#f87171; } }
+* { box-sizing:border-box; }
+body { margin:0; font:16px/1.55 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; color:var(--fg); background:var(--bg); }
+main { max-width:920px; margin:0 auto; padding:48px 20px 80px; }
+h1 { font-size:2rem; line-height:1.2; margin:0 0 8px; }
+h2 { font-size:1.25rem; margin:48px 0 12px; }
+h3 { font-size:1.05rem; margin:0 0 4px; }
+p.lede { color:var(--muted); font-size:1.1rem; margin:0 0 24px; max-width:62ch; }
+a { color:inherit; text-underline-offset:3px; }
+table { border-collapse:collapse; width:100%; font-variant-numeric:tabular-nums; }
+th, td { padding:8px 10px; border-bottom:1px solid var(--line); text-align:left; }
+td.num, td.cell { text-align:center; }
+thead th { font-weight:600; color:var(--muted); font-size:.85rem; }
+td.cell.all { color:var(--all); font-weight:600; }
+td.cell.some { color:var(--some); font-weight:600; }
+td.cell.none { color:var(--none); font-weight:600; }
+td.lang { color:var(--muted); font-size:.85rem; }
+.task { padding:20px 0; border-bottom:1px solid var(--line); }
+.meta, .muted { color:var(--muted); font-size:.85rem; }
+code { font-family:ui-monospace,SFMono-Regular,Consolas,monospace; font-size:.85em; }
+ul { padding-left:20px; margin:8px 0 0; }
+.scroll { overflow-x:auto; }
+footer { margin-top:48px; color:var(--muted); font-size:.85rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>edgecase-bench</h1>
+<p class="lede">14 hand-written Python and C++ tasks, each built around a specific trap.
+Model solutions run in a locked-down Docker sandbox against hidden tests; a sample counts only if it
+passes every test. 3 samples per model per task.</p>
+
+<h2>Scores</h2>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Model</th><th scope="col">pass@1</th><th scope="col">pass@3</th><th scope="col">tasks never solved</th></tr></thead>
+<tbody><tr><th scope='row'>claude-opus-5-5</th><td class='num'>98%</td><td class='num'>100%</td><td class='num'>0/14</td></tr><tr><th scope='row'>claude-haiku-5-5</th><td class='num'>95%</td><td class='num'>100%</td><td class='num'>0/14</td></tr><tr><th scope='row'>claude-sonnet-5-5</th><td class='num'>95%</td><td class='num'>100%</td><td class='num'>0/14</td></tr></tbody>
+</table></div>
+
+<h2>Per task</h2>
+<p class="muted">Samples passed out of samples run. Hover a cell for the breakdown.</p>
+<div class="scroll"><table>
+<thead><tr><th scope="col">Task</th><th scope="col">Lang</th><th scope='col'>claude-opus-5-5</th><th scope='col'>claude-haiku-5-5</th><th scope='col'>claude-sonnet-5-5</th></tr></thead>
+<tbody><tr><th scope='row'><a href='#allocate-cents'>allocate-cents</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#build-order'>build-order</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#count-inversions'>count-inversions</a></th><td class='lang'>cpp</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#csv-parse'>csv-parse</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#floor-divmod'>floor-divmod</a></th><td class='lang'>cpp</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#glob-match'>glob-match</a></th><td class='lang'>python</td><td class='cell some' title='2 pass, 1 wrong answer'>2/3</td><td class='cell some' title='2 pass, 1 wrong answer'>2/3</td><td class='cell some' title='2 pass, 1 wrong answer'>2/3</td></tr><tr><th scope='row'><a href='#is-prime-u64'>is-prime-u64</a></th><td class='lang'>cpp</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#json-pointer'>json-pointer</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#parse-double'>parse-double</a></th><td class='lang'>cpp</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#parse-int64'>parse-int64</a></th><td class='lang'>cpp</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#repeating-decimal'>repeating-decimal</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell some' title='2 pass, 1 wrong answer'>2/3</td></tr><tr><th scope='row'><a href='#semver-sort'>semver-sort</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell some' title='2 pass, 1 crash / error'>2/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#utf8-validate'>utf8-validate</a></th><td class='lang'>cpp</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr><tr><th scope='row'><a href='#window-medians'>window-medians</a></th><td class='lang'>python</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td><td class='cell all' title='3 pass'>3/3</td></tr></tbody>
+</table></div>
+
+<h2>The traps, and what went wrong</h2>
+<section class='task' id='allocate-cents'><h3>Split an amount of money by weights so the parts add up exactly</h3><p class='meta'>allocate-cents · python · numerics · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/allocate-cents'>spec, tests and reference</a></p><p>The obvious solution multiplies by a float ratio and rounds. That breaks three ways: the parts
+stop summing to the total, floats lose precision above 2**53 (the tests use totals around
+10**20), and rounding a negative total with the &#x27;positive&#x27; algorithm shifts the leftover cents to
+the wrong parties. The spec also pins down the tie-break for equal remainders (lowest index first),
+which a sort that is not keyed on the index gets wrong, and requires that zero-weight parties
+never receive a cent.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='build-order'><h3>Smallest build order, or exactly the nodes that lie on a cycle</h3><p class='meta'>build-order · python · graphs · hard · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/build-order'>spec, tests and reference</a></p><p>Two traps. First, &#x27;lexicographically smallest topological order&#x27; needs a priority queue in
+Kahn&#x27;s algorithm; a DFS-based topological sort or a plain FIFO queue returns a valid but wrong
+order. Second, when there is a cycle the spec asks for the nodes that lie *on* a cycle. The
+natural shortcut (report whatever Kahn&#x27;s algorithm could not schedule) also includes every node
+that merely depends on a cycle. Getting it right needs strongly connected components, done
+iteratively because the tests include a dependency chain 100,000 nodes long that overflows
+Python&#x27;s recursion limit.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='count-inversions'><h3>Count inversions in an array of up to 5 million int32 values</h3><p class='meta'>count-inversions · cpp · algorithms · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/count-inversions'>spec, tests and reference</a></p><p>The merge-sort algorithm is well known, so the traps are in the details: the count reaches about
+1.25e13 for 5 million elements, so an int counter overflows (undefined behaviour, caught by the
+sanitizer); equal elements must not be counted (the merge must take from the left half on ties);
+values include INT32_MIN and INT32_MAX, which break comparisons written as a[i] - a[j] &gt; 0; and
+the input must not be modified even though it arrives as a const reference. O(n^2) is far too slow.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='csv-parse'><h3>Parse RFC 4180 CSV text with strict quoting rules</h3><p class='meta'>csv-parse · python · parsing · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/csv-parse'>spec, tests and reference</a></p><p>Reaching for the csv module or splitting on newlines both fail. Splitting on lines breaks quoted
+fields that contain newlines. The csv module turns an empty line into [] instead of [&#x27;&#x27;], silently
+accepts garbage after a closing quote (&#x27;&quot;a&quot;b&#x27;), does not report an unterminated quote at the end of
+input, and treats a lone carriage return as a line break. The spec also fixes how a trailing line
+terminator behaves (&#x27;a\n\n&#x27; is two records, the second being [&#x27;&#x27;]), which is easy to get wrong
+by one.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='floor-divmod'><h3>Floor division and modulo for int64_t without undefined behaviour</h3><p class='meta'>floor-divmod · cpp · numerics · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/floor-divmod'>spec, tests and reference</a></p><p>C++ division truncates toward zero, so floor division needs an adjustment when the signs differ.
+The usual one-liners have overflow bugs that only show up at the edges: INT64_MIN / -1 overflows
+(and traps on x86), and computing the remainder as a - q * b overflows for inputs like
+(INT64_MIN, 3), because q * b falls one step below INT64_MIN. The tests run every combination of
+edge values under -fsanitize=undefined, so any signed overflow is a failure even if the final
+answer happens to come out right.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='glob-match'><h3>Path glob matching with ** segments, classes and escapes, in linear-ish time</h3><p class='meta'>glob-match · python · parsing · hard · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/glob-match'>spec, tests and reference</a></p><p>fnmatch and regex translations get the semantics wrong: &#x27;*&#x27; must not cross &#x27;/&#x27;, &#x27;**&#x27; is only
+special when it is a whole path segment, &#x27;a/**/b&#x27; must also match &#x27;a/b&#x27; (zero directories), and
+&#x27;src/**&#x27; matches &#x27;src/&#x27; but not &#x27;src&#x27;. Character classes have the classic corner cases
+(&#x27;]&#x27; first is literal, &#x27;-&#x27; first or last is literal, an unclosed &#x27;[&#x27; is a literal), classes never
+match &#x27;/&#x27;, and backslash escapes. On top of that the tests include patterns like
+&#x27;*a*a*a*a*a*a*a*a*a*b&#x27; against long inputs, which make backtracking matchers exponential; a
+dynamic-programming matcher is needed.</p><ul><li><strong>claude-opus-5-5</strong>: 2 pass, 1 wrong answer <span class='muted'>failing checks:</span> <code>test_cases[a/**/b-a/xb-False]</code>, <code>test_cases[**/b-xb-False]</code>, <code>test_random_against_oracle</code></li><li><strong>claude-haiku-5-5</strong>: 2 pass, 1 wrong answer <span class='muted'>failing checks:</span> <code>test_cases[a/**/b-a/xb-False]</code>, <code>test_cases[**/b-xb-False]</code>, <code>test_random_against_oracle</code></li><li><strong>claude-sonnet-5-5</strong>: 2 pass, 1 wrong answer <span class='muted'>failing checks:</span> <code>test_cases[a/**/b-a/xb-False]</code>, <code>test_cases[**/b-xb-False]</code>, <code>test_random_against_oracle</code></li></ul></section><section class='task' id='is-prime-u64'><h3>Deterministic primality test for every 64-bit unsigned integer</h3><p class='meta'>is-prime-u64 · cpp · numerics · hard · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/is-prime-u64'>spec, tests and reference</a></p><p>Miller-Rabin is well known; the details are not. (a * b) % n overflows uint64_t for n above 2**32,
+so modular multiplication needs a 128-bit intermediate or Montgomery arithmetic. The popular short
+base sets are only proven up to a bound: bases {2, 3, 5, 7} fail on 3215031751, and
+{2, 3, 5, 7, 11, 13, 17} fails on 341550071728321. A fixed set of twelve prime bases (2 through 37)
+is deterministic for all 64-bit inputs. The tests also cover 0, 1, 2, even numbers, Carmichael
+numbers, primes next to 2**64, and 300,000 calls under a time limit, which rules out trial division.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='json-pointer'><h3>Resolve an RFC 6901 JSON Pointer with exact error semantics</h3><p class='meta'>json-pointer · python · spec-compliance · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/json-pointer'>spec, tests and reference</a></p><p>Short spec, many places to slip. Unescaping must replace &#x27;~1&#x27; before &#x27;~0&#x27;, otherwise &#x27;~01&#x27; wrongly
+becomes &#x27;/&#x27; instead of &#x27;~1&#x27;. A &#x27;~&#x27; followed by anything else is an error. Array indexes must be
+canonical (&#x27;0&#x27; or no leading zeros); int() happily accepts &#x27;01&#x27;, &#x27;+1&#x27;, &#x27; 1&#x27;, &#x27;1_0&#x27; and full-width
+digits, and Python lists accept -1. &#x27;-&#x27; names the element past the end and is an error when
+resolving. bool is a subclass of int in Python but True is a JSON boolean, not a container. The
+tests check the exact exception type for each failure.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='parse-double'><h3>Correctly rounded decimal-to-double conversion without strtod</h3><p class='meta'>parse-double · cpp · numerics · very hard · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/parse-double'>spec, tests and reference</a></p><p>Converting a decimal string to the *nearest* double is easy to get almost right and hard to get
+exactly right. Accumulating digits in a double and scaling by a power of ten is off by an ulp on
+many inputs; long double helps but still fails near halfway points. The tests are built from exact
+halfway points between adjacent doubles (up to ~770 significant digits), the same points nudged by
+10^-20, subnormals, the underflow boundary at 2^-1075, the overflow boundary at DBL_MAX plus half an
+ulp, signed zero, and huge exponents. Getting all of them requires exact big-integer comparison
+(or a full Eisel-Lemire plus fallback). The standard library parsers are poisoned at compile time.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='parse-int64'><h3>Parse a signed 64-bit integer in any base 2-36 with exact overflow detection</h3><p class='meta'>parse-int64 · cpp · numerics · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/parse-int64'>spec, tests and reference</a></p><p>The standard library looks like it does this, but strtoll and std::stoll accept leading whitespace,
+a &#x27;0x&#x27; prefix in base 16, trailing garbage (unless you check endptr) and report overflow through
+errno or exceptions. Hand-written loops usually check for overflow *after* multiplying, which is
+undefined behaviour for signed integers; the tests are compiled with -fsanitize=undefined so that
+counts as a failure. The negative range is one larger than the positive one, so
+&#x27;-9223372036854775808&#x27; must parse while &#x27;9223372036854775808&#x27; must not. On failure the output
+must be left untouched.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='repeating-decimal'><h3>Convert a repeating decimal like 0.1(6) to an exact reduced fraction</h3><p class='meta'>repeating-decimal · python · numerics · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/repeating-decimal'>spec, tests and reference</a></p><p>The arithmetic is textbook; the input handling is where solutions break. Python&#x27;s int(), float(),
+str.isdigit() and the regex class \d all accept non-ASCII digits (&#x27;١٢&#x27; or &#x27;²&#x27;), and int() also
+strips surrounding whitespace and accepts &#x27;+&#x27; and &#x27;_&#x27; separators; the spec allows none of these. A
+regex anchored with &#x27;$&#x27; instead of fullmatch accepts a trailing newline. Output formatting has its
+own traps: 0.(9) is exactly 1 and must print as &#x27;1&#x27;, and negative zero (&#x27;-0.(0)&#x27;) must print as
+&#x27;0&#x27;. Inputs with thousands of digits rule out float shortcuts.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 2 pass, 1 wrong answer <span class='muted'>failing checks:</span> <code>test_long_inputs</code></li></ul></section><section class='task' id='semver-sort'><h3>Sort versions by Semantic Versioning 2.0.0 precedence</h3><p class='meta'>semver-sort · python · spec-compliance · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/semver-sort'>spec, tests and reference</a></p><p>Everyone &#x27;knows&#x27; semver, so models write the common subset from memory: split on dots and
+compare. The spec&#x27;s precedence rules for pre-release identifiers are where it goes wrong:
+numeric identifiers compare numerically (beta.2 &lt; beta.11) but alphanumeric ones compare in
+ASCII order, numeric identifiers always rank below alphanumeric ones, a shorter identifier
+list ranks lower when it is a prefix of a longer one, and build metadata is ignored for
+precedence (so ties must keep input order). Validation is the second trap: leading zeros are
+illegal in numeric identifiers (&#x27;1.0.0-01&#x27;) but legal inside alphanumeric ones (&#x27;1.0.0-0a&#x27;),
+and empty identifiers (&#x27;1.0.0-a..b&#x27;, &#x27;1.0.0+&#x27;) are invalid.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 2 pass, 1 crash / error <span class='muted'>failing checks:</span> <code>crash / error</code></li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='utf8-validate'><h3>Find the first ill-formed byte sequence in UTF-8 input</h3><p class='meta'>utf8-validate · cpp · spec-compliance · medium · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/utf8-validate'>spec, tests and reference</a></p><p>The bit-pattern view of UTF-8 (110xxxxx 10xxxxxx ...) is what most people remember, and it accepts
+byte sequences the standard forbids: overlong encodings (C0 80, E0 80 80, F0 80 80 80), UTF-16
+surrogates (ED A0 80 to ED BF BF) and code points above U+10FFFF (F4 90 80 80 and up, plus lead
+bytes F5 to FF). The second-byte ranges in Unicode&#x27;s Table 3-7 are the precise rule. The tests also
+check exactly *which* index is reported for truncated sequences and stray continuation bytes,
+and run on 64 MB of input under a time limit, using signed char safely.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section><section class='task' id='window-medians'><h3>Sliding-window medians with exact integer rounding, fast</h3><p class='meta'>window-medians · python · algorithms · hard · <a href='https://github.com/Atharva7887/edgecase-bench/tree/main/tasks/window-medians'>spec, tests and reference</a></p><p>Three things have to hold at once. Exactness: values go up to 10**18 and the even-window median
+is a floor of an average, so statistics.median (which returns a float) and int((a+b)/2) both give
+wrong answers, the latter also rounding negatives toward zero. Speed: with 200,000 values and a
+window of 100,000, re-sorting every window or doing list insert/remove is too slow; you need two
+heaps with lazy deletion or an order-statistics structure. Correct lazy deletion with many duplicate
+values is the usual source of bugs.</p><ul><li><strong>claude-opus-5-5</strong>: 3 pass</li><li><strong>claude-haiku-5-5</strong>: 3 pass</li><li><strong>claude-sonnet-5-5</strong>: 3 pass</li></ul></section>
+
+<footer>Generated 2026-12-15 from 126 graded samples.
+Source, tasks and raw results: <a href="https://github.com/Atharva7887/edgecase-bench">github.com/Atharva7887/edgecase-bench</a>.</footer>
+</main>
+</body>
+</html>

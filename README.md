@@ -2,17 +2,47 @@
 
 [![ci](https://github.com/Atharva7887/edgecase-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Atharva7887/edgecase-bench/actions/workflows/ci.yml)
 
-Fourteen hand-written coding tasks in **Python and C++** that frontier LLMs tend to get wrong, and a
-harness that runs model-written solutions in a locked-down Docker sandbox against hidden tests.
+Fourteen hand-written coding tasks in **Python and C++**, each built around one specific trap, and
+a harness that runs model-written solutions in a locked-down Docker sandbox against hidden tests.
 
-Every task is built around one specific trap, and the trap is written down: a spec rule that
-memory gets wrong, an overflow, a performance cliff, an ordering rule. The point of the project is
-the task design, not the leaderboard.
+The traps are the kind that catch plausible code: a spec rule that memory gets wrong, an overflow,
+a performance cliff, an ordering rule. Each one is written down, and each task ships a
+plausible-but-wrong solution that the hidden tests are proven to reject.
+
+**The headline result is a negative one.** The tasks were written to catch frontier models, and the
+current Claude models mostly aren't caught: across 3 samples each, every task was solved at least
+once by every model, and single-sample pass rates are 95% and up. What they still get wrong is
+narrow and consistent (see [What still fails](#what-still-fails)). Hard single-shot tasks for 2026-era models need to be much
+larger than one function with one trap; that is the next step for this repo.
 
 **Results site:** https://atharva7887.github.io/edgecase-bench/ · **Full report:** [results/RESULTS.md](results/RESULTS.md)
 
 <!-- RESULTS:START -->
+| Model | pass@1 | pass@3 | tasks never solved | mean share of tests passed |
+|---|---|---|---|---|
+| claude-opus-5-5 | 98% | 100% | 0/14 | 100% |
+| claude-haiku-5-5 | 95% | 100% | 0/14 | 98% |
+| claude-sonnet-5-5 | 95% | 100% | 0/14 | 100% |
+
+One sample per call, Claude Code CLI with no tools (`claude-cli:<model>`), run 2026-12-15. Per-task results and failure analysis: [results/RESULTS.md](results/RESULTS.md).
 <!-- RESULTS:END -->
+
+### What still fails
+
+5 of 126 samples failed, and they are informative:
+
+- **glob-match, all three models, one sample each, the same failing checks:** `a/**/b` matched
+  `a/xb` and `**/b` matched `xb`, i.e. `**` was treated as "any characters" instead of "zero or more
+  whole path segments", the classic regex-translation shortcut.
+- **repeating-decimal (Sonnet):** `int()` on a 4,501-digit string hits CPython's
+  `int_max_str_digits` limit (4,300 by default since 3.11). It passed the other 60 tests.
+- **semver-sort (Haiku):** left a `# placeholder, replaced below` line that is not valid Python.
+
+Things that did *not* catch them: signed-overflow UB (checked with UBSan), `INT64_MIN / -1`,
+64-bit Miller-Rabin base sets, RFC 6901 unescape order, CSV quoting rules, SCC-only cycle
+reporting, and correctly rounded decimal-to-double parsing with `strtod` banned: all 9 samples passed
+all 3,432 cases (the one I read does exact big-integer long division).
+
 
 ## The tasks
 
