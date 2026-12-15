@@ -87,6 +87,9 @@ def run_candidate(task: Task, code: str, backend: str = "docker") -> RunResult:
         work = Path(tmp)
         shutil.copytree(task.tests_dir, work / "tests", ignore=shutil.ignore_patterns("__pycache__"))
         (work / task.solution_name).write_text(code, encoding="utf-8", newline="\n")
+        # The container runs as nobody and mounts this read-only; TemporaryDirectory is 0700 on POSIX.
+        for p in [work, *work.rglob("*")]:
+            p.chmod(0o755 if p.is_dir() else 0o644)
         name = f"ecb-{uuid.uuid4().hex[:12]}"
         if backend == "docker":
             cmd = _docker_cmd(work, cfg, name)
