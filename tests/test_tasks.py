@@ -21,7 +21,7 @@ def test_cpp_tasks_ship_the_harness():
     for t in load_tasks():
         if t.language == "cpp":
             assert (t.tests_dir / "check.hpp").is_file()
-            assert (t.tests_dir / "test.cpp").read_text().startswith('#include "solution.cpp"')
+            assert '#include "solution.cpp"' in (t.tests_dir / "test.cpp").read_text()
 
 
 def test_filter_and_unknown():

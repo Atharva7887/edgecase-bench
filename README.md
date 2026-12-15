@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Atharva7887/edgecase-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Atharva7887/edgecase-bench/actions/workflows/ci.yml)
 
-Thirteen hand-written coding tasks in **Python and C++** that frontier LLMs tend to get wrong, and a
+Fourteen hand-written coding tasks in **Python and C++** that frontier LLMs tend to get wrong, and a
 harness that runs model-written solutions in a locked-down Docker sandbox against hidden tests.
 
 Every task is built around one specific trap, and the trap is written down: a spec rule that
@@ -31,6 +31,7 @@ the task design, not the leaderboard.
 | [parse-int64](tasks/parse-int64/prompt.md) | C++ | Overflow detection without signed-overflow UB, `INT64_MIN`, strtoll's leniency |
 | [floor-divmod](tasks/floor-divmod/prompt.md) | C++ | `INT64_MIN / -1`, and `a - q*b` overflowing for `(INT64_MIN, 3)` |
 | [count-inversions](tasks/count-inversions/prompt.md) | C++ | 1.25e13 inversions overflow `int`, ties, 5M elements |
+| [parse-double](tasks/parse-double/prompt.md) | C++ | Correctly rounded decimal to double with `strtod` poisoned: exact halfway points up to ~770 digits, subnormals, the 2^-1075 and DBL_MAX + ½ulp boundaries |
 
 Each task's `task.toml` has a `why_hard` paragraph explaining the trap in full.
 
@@ -97,7 +98,7 @@ failing checks per model and task.
 
 ## Limitations
 
-- 13 tasks and 3 samples per model is small: treat per-task numbers as anecdotes, and the
+- 14 tasks and 3 samples per model is small: treat per-task numbers as anecdotes, and the
   aggregate as a rough signal.
 - The tasks are public now, so future models may have seen them.
 - Single-shot only: the model gets one prompt, no feedback, no tools. Agentic setups with a test

@@ -1,0 +1,16 @@
+id = "parse-double"
+title = "Correctly rounded decimal-to-double conversion without strtod"
+language = "cpp"
+category = "numerics"
+difficulty = "very hard"
+time_limit = 60
+why_hard = """
+Converting a decimal string to the *nearest* double is easy to get almost right and hard to get
+exactly right. Accumulating digits in a double and scaling by a power of ten is off by an ulp on
+many inputs; long double helps but still fails near halfway points. The tests are built from exact
+halfway points between adjacent doubles (up to ~770 significant digits), the same points nudged by
+10^-20, subnormals, the underflow boundary at 2^-1075, the overflow boundary at DBL_MAX plus half an
+ulp, signed zero, and huge exponents. Getting all of them requires exact big-integer comparison
+(or a full Eisel-Lemire plus fallback). The standard library parsers are poisoned at compile time.
+"""
+cxxflags = ["-std=c++17", "-O2", "-fsanitize=undefined", "-fno-sanitize-recover=undefined"]
