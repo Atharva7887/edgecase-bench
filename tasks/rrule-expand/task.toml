@@ -1,0 +1,17 @@
+id = "rrule-expand"
+title = "Expand an iCalendar RRULE (subset) without dateutil"
+language = "python"
+category = "dates"
+difficulty = "very hard"
+time_limit = 90
+why_hard = """
+Not one trap but a dozen that interact, and the tests come from 700 random rules cross-checked
+against python-dateutil plus ~60 hand-written cases. Month-end and Feb 29 occurrences must be
+skipped, never clamped; ordinal BYDAY counts within the month or the year depending on FREQ and
+BYMONTH; BYDAY mixes plain and ordinal entries as a union (dateutil itself gets this wrong);
+BYSETPOS applies to the period's full date x time set before the dtstart cut; weekly periods
+align to WKST, which changes INTERVAL>1 results; BYWEEKNO numbers days by the week-year they
+belong to, with negative week numbers; date-only UNTIL is end-of-day; impossible rules must end;
+and the invalid-combination rules must raise. A solution that is right on the common cases still
+fails dozens of the random ones.
+"""

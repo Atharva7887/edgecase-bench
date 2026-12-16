@@ -1,0 +1,19 @@
+id = "ere-longest"
+title = "POSIX extended regex search with leftmost-longest semantics, in linear time"
+language = "cpp"
+category = "parsing"
+difficulty = "very hard"
+time_limit = 90
+why_hard = """
+Every regex engine a model has seen most often (Perl, PCRE, ECMAScript, Python, RE2's default) is
+leftmost-first, so 'a|ab' on 'abc' gives 'a'; POSIX wants the longest match at the leftmost start
+('ab'), and backtracking engines cannot give that without exploring every path. The answer must
+also be fast: (a|aa)*b against 200,000 a's kills backtracking, and trying an NFA from every start
+position is quadratic, so the solution has to track match start positions inside one Thompson-NFA
+pass. On top of that the POSIX syntax has traps that Perl habits get wrong: no lazy quantifiers
+(a+? is (a+)?), stacked repetitions, '^'/'$' as assertions anywhere, '\\' is literal inside
+brackets, ']' first in a bracket is literal, range and '-' rules, [:classes:], and exact
+invalid-pattern rules. 2,158 cases come from a slow set-semantics oracle and agree with the C++
+reference; std::regex and regcomp are poisoned.
+"""
+cxxflags = ["-std=c++17", "-O2", "-fsanitize=undefined", "-fno-sanitize-recover=undefined"]

@@ -2,7 +2,7 @@
 
 [![ci](https://github.com/Atharva7887/edgecase-bench/actions/workflows/ci.yml/badge.svg)](https://github.com/Atharva7887/edgecase-bench/actions/workflows/ci.yml)
 
-Fourteen hand-written coding tasks in **Python and C++**, each built around one specific trap, and
+Seventeen hand-written coding tasks in **Python and C++**, each built around one specific trap, and
 a harness that runs model-written solutions in a locked-down Docker sandbox against hidden tests.
 
 The traps are the kind that catch plausible code: a spec rule that memory gets wrong, an overflow,
@@ -13,23 +13,30 @@ plausible-but-wrong solution that the hidden tests are proven to reject.
 current Claude models mostly aren't caught: across 3 samples each, every task was solved at least
 once by every model, and single-sample pass rates are 95% and up. What they still get wrong is
 narrow and consistent (see [What still fails](#what-still-fails)). Hard single-shot tasks for 2026-era models need to be much
-larger than one function with one trap; that is the next step for this repo.
+larger than one function with one trap.
+
+**A second round did not change that.** Three much bigger tasks, each a full spec with a dozen
+interacting rules and 800-2,200 generated test cases checked against an independent oracle
+(iCalendar RRULE expansion, RFC 8785 canonical JSON, POSIX leftmost-longest regex in linear time),
+were solved by 26 of 27 samples (8 of Haiku's 9). Long, precise specs are
+exactly what these models are good at; what still catches them is a behaviour the spec implies
+but does not spell out (glob-match) or an environment limit nobody mentioned (repeating-decimal).
 
 **Results site:** https://atharva7887.github.io/edgecase-bench/ · **Full report:** [results/RESULTS.md](results/RESULTS.md)
 
 <!-- RESULTS:START -->
 | Model | pass@1 | pass@3 | tasks never solved | mean share of tests passed |
 |---|---|---|---|---|
-| claude-opus-5-5 | 98% | 100% | 0/14 | 100% |
-| claude-haiku-5-5 | 95% | 100% | 0/14 | 98% |
-| claude-sonnet-5-5 | 95% | 100% | 0/14 | 100% |
+| claude-opus-5-5 | 98% | 100% | 0/17 | 100% |
+| claude-sonnet-5-5 | 96% | 100% | 0/17 | 100% |
+| claude-haiku-5-5 | 94% | 100% | 0/17 | 96% |
 
-One sample per call, Claude Code CLI with no tools (`claude-cli:<model>`), run 2026-12-15. Per-task results and failure analysis: [results/RESULTS.md](results/RESULTS.md).
+One sample per call, Claude Code CLI with no tools (`claude-cli:<model>`), runs 2026-12-15 (14 original tasks) and 2026-12-16 (3 spec-heavy tasks). Per-task results and failure analysis: [results/RESULTS.md](results/RESULTS.md).
 <!-- RESULTS:END -->
 
 ### What still fails
 
-5 of 126 samples failed, and they are informative:
+6 of 153 samples failed, and they are informative:
 
 - **glob-match, all three models, one sample each, the same failing checks:** `a/**/b` matched
   `a/xb` and `**/b` matched `xb`, i.e. `**` was treated as "any characters" instead of "zero or more
@@ -37,6 +44,8 @@ One sample per call, Claude Code CLI with no tools (`claude-cli:<model>`), run 2
 - **repeating-decimal (Sonnet):** `int()` on a 4,501-digit string hits CPython's
   `int_max_str_digits` limit (4,300 by default since 3.11). It passed the other 60 tests.
 - **semver-sort (Haiku):** left a `# placeholder, replaced below` line that is not valid Python.
+- **json-canonical (Haiku, one sample):** crashed the test process outright (no test results), most
+  likely a recursive parser hitting the 100,000-deep nesting test.
 
 Things that did *not* catch them: signed-overflow UB (checked with UBSan), `INT64_MIN / -1`,
 64-bit Miller-Rabin base sets, RFC 6901 unescape order, CSV quoting rules, SCC-only cycle
@@ -62,6 +71,9 @@ all 3,432 cases (the one I read does exact big-integer long division).
 | [floor-divmod](tasks/floor-divmod/prompt.md) | C++ | `INT64_MIN / -1`, and `a - q*b` overflowing for `(INT64_MIN, 3)` |
 | [count-inversions](tasks/count-inversions/prompt.md) | C++ | 1.25e13 inversions overflow `int`, ties, 5M elements |
 | [parse-double](tasks/parse-double/prompt.md) | C++ | Correctly rounded decimal to double with `strtod` poisoned: exact halfway points up to ~770 digits, subnormals, the 2^-1075 and DBL_MAX + ½ulp boundaries |
+| [rrule-expand](tasks/rrule-expand/prompt.md) | Python | iCalendar RRULE without dateutil: no month-end clamping, ordinal BYDAY scope, BYSETPOS before the dtstart cut, WKST-aligned weeks, BYWEEKNO week-years; 813 cases, 700 of them random rules cross-checked against dateutil |
+| [json-canonical](tasks/json-canonical/prompt.md) | Python | RFC 8785: strict I-JSON parse (duplicates, lone surrogates, 1e400), integers as doubles, ECMAScript number format, UTF-16 key order, 100k-deep nesting |
+| [ere-longest](tasks/ere-longest/prompt.md) | C++ | POSIX leftmost-longest (not Perl leftmost-first) in one linear NFA pass; no lazy quantifiers, `\` literal in brackets; 2,158 cases from a set-semantics oracle |
 
 Each task's `task.toml` has a `why_hard` paragraph explaining the trap in full.
 

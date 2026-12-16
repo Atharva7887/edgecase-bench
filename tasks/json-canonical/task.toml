@@ -1,0 +1,17 @@
+id = "json-canonical"
+title = "RFC 8785 canonical JSON: strict parse, ECMAScript numbers, UTF-16 key order"
+language = "python"
+category = "serialization"
+difficulty = "very hard"
+time_limit = 120
+why_hard = """
+json.loads + json.dumps(sort_keys=True) looks like the answer and is wrong in almost every
+detail. json.loads accepts NaN/Infinity, silently keeps the last of duplicate keys, accepts lone
+surrogate escapes, turns 1e400 into inf, keeps big integers exact (they must become doubles:
+12345678901234567890 -> 12345678901234567000), and recurses (100,000-deep input must work).
+Python's float repr is not ECMAScript's (1e+16 vs 10000000000000000, 1e-05 vs 0.00001, 1e-07 vs
+1e-7), and sort_keys orders by code point, not UTF-16 code units, so U+1F600 sorts after U+E000
+instead of before. Expected outputs are cross-checked against an independent oracle (Python's json
+parser, Node's number formatting and default string sort); while building it, Node 24.19's own
+JSON.parse returned a wrong object key for one random document (repro in notes/).
+"""
